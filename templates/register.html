@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<section class="auth-card card">
+  <h1>Create your account</h1>
+  {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+  <form method="post" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Full name <input name="name" value="{{ form.get('name', '') }}" required maxlength="80"></label>
+    <label>Email <input type="email" name="email" value="{{ form.get('email', '') }}" required></label>
+    <label>Password <input type="password" name="password" required minlength="8">
+      <span class="hint">At least 8 characters, with a letter and a number.</span></label>
+    <label>Confirm password <input type="password" name="confirm_password" required minlength="8"></label>
+    <button class="btn btn-primary btn-block" type="submit">Create account</button>
+  </form>
+  <p class="muted small">Already registered? <a href="{{ url_for('login') }}">Log in</a></p>
+</section>
+{% endblock %}

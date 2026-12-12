@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}My bookings{% endblock %}
+{% block content %}
+<div class="page-head"><h1>My bookings</h1>
+  <a class="btn btn-primary" href="{{ url_for('resources') }}">New booking</a></div>
+<section class="card">
+  <h2>Upcoming</h2>
+  {% if upcoming %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Resource</th><th>Date</th><th>Time</th><th>Purpose</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for b in upcoming %}
+      <tr>
+        <td>{{ b.resource_name }}</td><td>{{ b.booking_date }}</td><td>{{ b.start_time }}&ndash;{{ b.end_time }}</td>
+        <td>{{ b.purpose or '-' }}</td><td>{{ status_badge(b.status) }}</td>
+        <td><form method="post" action="{{ url_for('cancel_booking', booking_id=b.id) }}" onsubmit="return confirm('Cancel this booking?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-danger btn-sm" type="submit">Cancel</button></form></td>
+      </tr>
+    {% endfor %}
+    </tbody></table></div>
+  {% else %}<p class="muted">You have no upcoming bookings.</p>{% endif %}
+</section>
+<section class="card">
+  <h2>History</h2>
+  {% if history %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Resource</th><th>Date</th><th>Time</th><th>Status</th></tr></thead>
+    <tbody>{% for b in history %}<tr><td>{{ b.resource_name }}</td><td>{{ b.booking_date }}</td><td>{{ b.start_time }}&ndash;{{ b.end_time }}</td><td>{{ status_badge(b.status) }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="muted">Nothing here yet.</p>{% endif %}
+</section>
+{% endblock %}

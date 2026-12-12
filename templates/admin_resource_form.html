@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit ' ~ resource.name if resource else 'Add resource' }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('admin_resources') }}">&larr; Back to resources</a></p>
+<section class="card narrow">
+  <h1>{{ 'Edit ' ~ resource.name if resource else 'Add a resource' }}</h1>
+  {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+  <form method="post" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Name <input name="name" value="{{ form.get('name', '') }}" required maxlength="100"></label>
+    <div class="row">
+      <label>Type <select name="kind">
+        <option value="room" {{ 'selected' if form.get('kind') == 'room' }}>Study room</option>
+        <option value="equipment" {{ 'selected' if form.get('kind') == 'equipment' }}>Equipment</option>
+      </select></label>
+      <label>Capacity / quantity <input type="number" name="capacity" min="1" max="500" value="{{ form.get('capacity', 1) }}" required></label>
+    </div>
+    <label>Location <input name="location" value="{{ form.get('location', '') }}" required maxlength="100"></label>
+    <label>Description <textarea name="description" rows="3" maxlength="500">{{ form.get('description', '') }}</textarea></label>
+    <label class="check"><input type="checkbox" name="is_active" {{ 'checked' if form.get('is_active') }}> Available for booking</label>
+    <button class="btn btn-primary" type="submit">{{ 'Save changes' if resource else 'Add resource' }}</button>
+  </form>
+</section>
+{% endblock %}

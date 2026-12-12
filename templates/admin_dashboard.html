@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}Admin dashboard{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Admin dashboard</h1>
+  <a class="btn btn-primary" href="{{ url_for('admin_resource_new') }}">Add resource</a></div>
+<div class="stats">
+  <div class="card stat"><span class="stat-num">{{ stats.active_resources }}</span><span class="muted">Active resources</span></div>
+  <div class="card stat"><span class="stat-num">{{ stats.upcoming_bookings }}</span><span class="muted">Upcoming bookings</span></div>
+  <div class="card stat"><span class="stat-num">{{ stats.pending_approvals }}</span><span class="muted">Pending approvals</span></div>
+  <div class="card stat"><span class="stat-num">{{ stats.students }}</span><span class="muted">Registered students</span></div>
+</div>
+<div class="two-col">
+  <section class="card">
+    <h2>Utilization, next 7 days</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Resource</th><th>Bookings</th><th>Hours</th><th>Usage</th></tr></thead>
+      <tbody>
+      {% for u in utilization %}
+        <tr><td>{{ u.resource.name }}{% if not u.resource.is_active %} <span class="badge badge-cancelled">Inactive</span>{% endif %}</td>
+          <td>{{ u.bookings }}</td><td>{{ u.hours }}</td>
+          <td><div class="bar"><span style="width: {{ [u.percent, 100]|min }}%"></span></div> {{ u.percent }}%</td></tr>
+      {% endfor %}
+      </tbody></table></div>
+  </section>
+  <section class="card">
+    <h2>Waiting for approval</h2>
+    {% if pending %}
+      <ul class="pending-list">
+      {% for b in pending %}
+        <li>
+          <div><strong>{{ b.resource_name }}</strong><br><span class="muted small">{{ b.user_name }} &middot; {{ b.booking_date }} {{ b.start_time }}&ndash;{{ b.end_time }}</span></div>
+          <div class="actions">
+            <form method="post" action="{{ url_for('admin_booking_approve', booking_id=b.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ url_for('admin_dashboard') }}"><button class="btn btn-primary btn-sm">Approve</button></form>
+            <form method="post" action="{{ url_for('admin_booking_cancel', booking_id=b.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ url_for('admin_dashboard') }}"><button class="btn btn-danger btn-sm">Decline</button></form>
+          </div>
+        </li>
+      {% endfor %}
+      </ul>
+    {% else %}<p class="muted">No requests waiting.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

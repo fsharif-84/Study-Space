@@ -1,0 +1,13 @@
+{% macro time_options(selected, first_hour, last_hour, include_close=False) %}
+  {% for h in range(first_hour, last_hour) %}
+    {% for m in ['00', '30'] %}
+      {% set value = '%02d:%s' % (h, m) %}
+      <option value="{{ value }}" {{ 'selected' if value == selected }}>{{ value }}</option>
+    {% endfor %}
+  {% endfor %}
+  {% if include_close %}<option value="22:00" {{ 'selected' if selected == '22:00' }}>22:00</option>{% endif %}
+{% endmacro %}
+
+{% macro status_badge(status) %}<span class="badge badge-{{ status }}">{{ status|capitalize }}</span>{% endmacro %}
+
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}

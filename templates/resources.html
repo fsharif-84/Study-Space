@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Browse{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Study rooms &amp; equipment</h1>
+    <p class="muted">Search, check availability and book a time slot.</p>
+  </div>
+</div>
+<form class="filters card" method="get">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search by name, location or feature" aria-label="Search">
+  <select name="kind" aria-label="Type">
+    <option value="">All types</option>
+    <option value="room" {{ 'selected' if kind == 'room' }}>Study rooms</option>
+    <option value="equipment" {{ 'selected' if kind == 'equipment' }}>Equipment</option>
+  </select>
+  <button class="btn btn-primary" type="submit">Search</button>
+  {% if q or kind %}<a class="btn btn-ghost" href="{{ url_for('resources') }}">Clear</a>{% endif %}
+</form>
+{% if resources %}
+<div class="grid">
+  {% for r in resources %}
+  <article class="card resource-card">
+    <div class="card-top">
+      <span class="badge badge-{{ r.kind }}">{{ 'Study room' if r.kind == 'room' else 'Equipment' }}</span>
+      {% if not r.is_active %}<span class="badge badge-cancelled">Inactive</span>{% endif %}
+    </div>
+    <h2>{{ r.name }}</h2>
+    <p class="muted small">{{ r.location }} &middot; {{ 'Seats ' ~ r.capacity if r.kind == 'room' else 'Qty ' ~ r.capacity }}</p>
+    <p>{{ r.description }}</p>
+    <a class="btn btn-primary btn-sm" href="{{ url_for('resource_detail', resource_id=r.id) }}">View availability</a>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card empty">No resources match your search. Try a different word or clear the filters.</div>
+{% endif %}
+{% endblock %}

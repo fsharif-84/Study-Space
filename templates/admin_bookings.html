@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}Reservations{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Reservations</h1></div>
+<nav class="tabs">
+  {% for value, label in [('', 'All'), ('pending', 'Pending'), ('confirmed', 'Confirmed'), ('cancelled', 'Cancelled')] %}
+    <a href="{{ url_for('admin_bookings', status=value) if value else url_for('admin_bookings') }}" class="{{ 'active' if status == value }}">{{ label }}</a>
+  {% endfor %}
+</nav>
+<section class="card">
+  {% if bookings %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Student</th><th>Resource</th><th>Date</th><th>Time</th><th>Purpose</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for b in bookings %}
+      <tr>
+        <td>{{ b.user_name }}<br><span class="muted small">{{ b.user_email }}</span></td>
+        <td>{{ b.resource_name }}</td><td>{{ b.booking_date }}</td><td>{{ b.start_time }}&ndash;{{ b.end_time }}</td>
+        <td>{{ b.purpose or '-' }}</td><td>{{ status_badge(b.status) }}</td>
+        <td class="actions">
+          {% if b.status == 'pending' %}
+          <form method="post" action="{{ url_for('admin_booking_approve', booking_id=b.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-primary btn-sm">Approve</button></form>
+          {% endif %}
+          {% if b.status != 'cancelled' %}
+          <form method="post" action="{{ url_for('admin_booking_cancel', booking_id=b.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-danger btn-sm">Cancel</button></form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody></table></div>
+  {% else %}<p class="muted">No reservations in this view.</p>{% endif %}
+</section>
+{% endblock %}
